@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Management - FreshCart</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    :root {
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --primary-light: #dbeafe;
+    }
+  </style>
+</head>
+<body class="flex admin-theme">
+  <!-- Mobile Overlay -->
+  <div id="mobile-overlay" class="mobile-overlay" onclick="toggleSidebar()"></div>
+
+  <!-- Admin Sidebar -->
+  <aside class="admin-sidebar hidden md:flex">
+    <div class="p-6 border-b border-[var(--border)]">
+      <h1 class="text-2xl font-bold text-primary">FreshCart<span class="text-sm text-muted ml-1">Admin</span></h1>
+    </div>
+    <nav class="flex-grow p-4">
+      <ul class="flex-col gap-2">
+        <li><a href="admin-dashboard.html" class="block p-3 text-muted hover:bg-gray-50 hover:text-primary rounded-md transition-all">Dashboard</a></li>
+        <li><a href="admin-inventory.html" class="block p-3 text-muted hover:bg-gray-50 hover:text-primary rounded-md transition-all">Inventory</a></li>
+        <li><a href="admin-orders.html" class="block p-3 text-muted hover:bg-gray-50 hover:text-primary rounded-md transition-all">Orders</a></li>
+        <li><a href="admin-customers.html" class="block p-3 bg-blue-50 text-primary rounded-md font-semibold">Customers</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-grow p-8 relative">
+    <header class="flex justify-between items-center mb-8">
+      <div class="flex items-center gap-4">
+        <button class="mobile-menu-btn md:hidden" onclick="toggleSidebar()">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+        <div>
+          <h1 class="text-3xl font-bold">Customer Management</h1>
+          <p class="text-muted">Manage customer accounts and view details.</p>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="openCustomerModal()">+ Add New Customer</button>
+    </header>
+
+    <div class="card p-6">
+      <div class="flex gap-4 mb-6">
+        <input type="text" class="input-control w-64" placeholder="Search customers...">
+        <button class="btn btn-outline btn-sm">All Customers</button>
+        <button class="btn btn-outline btn-sm">Active</button>
+        <button class="btn btn-outline btn-sm">Inactive</button>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Customer ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="customers-table-body">
+            <!-- Dynamically populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Add Customer Modal -->
+  <div class="modal" id="addCustomerModal">
+    <div class="modal-content">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold">Add New Customer</h2>
+        <button class="text-muted hover:text-danger text-2xl font-bold" onclick="closeCustomerModal()">&times;</button>
+      </div>
+      <form id="addCustomerForm">
+        <div class="input-group">
+          <label>Full Name</label>
+          <input type="text" id="cName" class="input-control" required>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="input-group">
+            <label>Email Address</label>
+            <input type="email" id="cEmail" class="input-control" required>
+          </div>
+          <div class="input-group">
+            <label>Phone Number</label>
+            <input type="text" id="cPhone" class="input-control" required>
+          </div>
+        </div>
+        <div class="input-group mt-4">
+          <label>Account Status</label>
+          <select id="cStatus" class="input-control" required>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-4 mt-6">
+          <button type="button" class="btn btn-outline" onclick="closeCustomerModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Customer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="assets/js/mock-data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    const customersTableBody = document.getElementById('customers-table-body');
+    const customerModal = document.getElementById('addCustomerModal');
+    const customerForm = document.getElementById('addCustomerForm');
+
+    function renderCustomers() {
+      customersTableBody.innerHTML = window.mockData.customers.map(customer => {
+        let statusBadge = customer.status === 'Active' 
+          ? '<span class="badge badge-success">Active</span>' 
+          : '<span class="badge badge-warning">Inactive</span>';
+
+        return `
+          <tr>
+            <td class="font-bold text-muted">${customer.id}</td>
+            <td class="font-semibold">${customer.name}</td>
+            <td>${customer.email}</td>
+            <td>${customer.phone}</td>
+            <td>${statusBadge}</td>
+            <td>
+              <button class="text-primary hover:underline text-sm mr-2">Edit</button>
+              <button class="text-danger hover:underline text-sm">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openCustomerModal() {
+      customerModal.classList.add('active');
+    }
+
+    function closeCustomerModal() {
+      customerModal.classList.remove('active');
+      customerForm.reset();
+    }
+
+    customerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const newCustomer = {
+        id: "CUST-" + String(window.mockData.customers.length + 1).padStart(3, '0'),
+        name: document.getElementById('cName').value,
+        email: document.getElementById('cEmail').value,
+        phone: document.getElementById('cPhone').value,
+        status: document.getElementById('cStatus').value
+      };
+
+      window.mockData.customers.unshift(newCustomer);
+      renderCustomers();
+      closeCustomerModal();
+    });
+
+    // Initial render
+    document.addEventListener('DOMContentLoaded', renderCustomers);
+  </script>
+</body>
+</html>

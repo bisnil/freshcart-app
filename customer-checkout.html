@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout - FreshCart</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <!-- Mobile Overlay -->
+  <div id="mobile-overlay" class="mobile-overlay" onclick="toggleMobileMenu()"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar glass">
+    <div class="container flex justify-between items-center">
+      <div class="flex items-center gap-4">
+        <button class="mobile-menu-btn md:hidden" onclick="toggleMobileMenu()">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+        <a href="customer-storefront.html" class="text-2xl font-bold text-primary">FreshCart</a>
+      </div>
+      <div class="nav-links flex items-center gap-6">
+        <a href="customer-cart.html">Back to Cart</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-8 mb-16 max-w-4xl">
+    <h1 class="text-3xl font-bold mb-8 text-center">Secure Checkout</h1>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      
+      <!-- Checkout Form -->
+      <div>
+        <div class="card p-6 mb-6">
+          <h2 class="font-bold text-xl mb-4">1. Delivery Address</h2>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="input-group">
+              <label>First Name</label>
+              <input type="text" class="input-control" value="John">
+            </div>
+            <div class="input-group">
+              <label>Last Name</label>
+              <input type="text" class="input-control" value="Doe">
+            </div>
+          </div>
+          <div class="input-group mt-2">
+            <label>Street Address</label>
+            <input type="text" class="input-control" value="123 Fresh Lane">
+          </div>
+          <div class="grid grid-cols-2 gap-4 mt-2">
+            <div class="input-group">
+              <label>City</label>
+              <input type="text" class="input-control" value="Metropolis">
+            </div>
+            <div class="input-group">
+              <label>Zip Code</label>
+              <input type="text" class="input-control" value="10001">
+            </div>
+          </div>
+        </div>
+
+        <div class="card p-6">
+          <h2 class="font-bold text-xl mb-4">2. Payment Details</h2>
+          <div class="input-group">
+            <label>Card Number</label>
+            <input type="text" class="input-control" placeholder="0000 0000 0000 0000">
+          </div>
+          <div class="grid grid-cols-2 gap-4 mt-2">
+            <div class="input-group">
+              <label>Expiry Date</label>
+              <input type="text" class="input-control" placeholder="MM/YY">
+            </div>
+            <div class="input-group">
+              <label>CVV</label>
+              <input type="text" class="input-control" placeholder="123">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Review -->
+      <div>
+        <div class="card p-6">
+          <h2 class="font-bold text-xl mb-4">Order Review</h2>
+          <div class="flex-col gap-4 mb-6 border-b pb-4">
+            <div class="flex justify-between items-center text-sm">
+              <div class="flex gap-2">
+                <span class="font-bold">2x</span>
+                <span>Organic Bananas</span>
+              </div>
+              <span>₹3.98</span>
+            </div>
+            <div class="flex justify-between items-center text-sm mt-2">
+              <div class="flex gap-2">
+                <span class="font-bold">1x</span>
+                <span>Whole Milk 1 Gallon</span>
+              </div>
+              <span>₹3.49</span>
+            </div>
+          </div>
+          
+          <div class="flex justify-between mb-2">
+            <span class="text-muted">Subtotal</span>
+            <span class="font-semibold">₹7.47</span>
+          </div>
+          <div class="flex justify-between mb-2">
+            <span class="text-muted">Delivery Fee</span>
+            <span class="font-semibold">₹5.00</span>
+          </div>
+          <div class="flex justify-between mb-2">
+            <span class="text-muted">Tax</span>
+            <span class="font-semibold">₹0.60</span>
+          </div>
+          <hr class="my-4 border-[var(--border)]">
+          <div class="flex justify-between mb-8">
+            <span class="font-bold text-xl">Total</span>
+            <span class="font-bold text-2xl text-primary">₹13.07</span>
+          </div>
+          
+          <button onclick="placeOrder()" class="btn btn-primary w-full text-lg py-3">Place Order</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="assets/js/mock-data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

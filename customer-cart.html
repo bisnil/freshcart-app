@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopping Cart - FreshCart</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <!-- Mobile Overlay -->
+  <div id="mobile-overlay" class="mobile-overlay" onclick="toggleMobileMenu()"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar glass">
+    <div class="container flex justify-between items-center">
+      <div class="flex items-center gap-4">
+        <button class="mobile-menu-btn md:hidden" onclick="toggleMobileMenu()">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+        <a href="customer-storefront.html" class="text-2xl font-bold text-primary">FreshCart</a>
+      </div>
+      <div class="nav-links flex items-center gap-6">
+        <a href="customer-storefront.html">Continue Shopping</a>
+        <a href="index.html" class="btn btn-outline btn-sm">Sign Out</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-8 mb-16">
+    <div class="flex justify-between items-center mb-8">
+      <h1 class="text-3xl font-bold">Your Cart</h1>
+      <button class="btn btn-outline border-danger text-danger hover:bg-red-50" onclick="clearCart()">Clear All</button>
+    </div>
+    
+    <div class="flex gap-8 flex-col lg:flex-row">
+      <!-- Cart Items -->
+      <div id="cart-items-container" class="flex-grow">
+        <!-- Rendered by app.js -->
+      </div>
+
+      <!-- Order Summary -->
+      <div class="w-full lg:w-96 flex-shrink-0">
+        <div class="card p-6">
+          <h2 class="font-bold text-xl mb-4">Order Summary</h2>
+          
+          <div class="flex justify-between mb-2">
+            <span class="text-muted" id="cart-item-count">Subtotal</span>
+            <span class="font-semibold" id="cart-subtotal">₹0.00</span>
+          </div>
+          <div class="flex justify-between mb-2">
+            <span class="text-muted">Delivery Fee</span>
+            <span class="font-semibold">₹5.00</span>
+          </div>
+          <div class="flex justify-between mb-2">
+            <span class="text-muted">Tax</span>
+            <span class="font-semibold" id="cart-tax">₹0.00</span>
+          </div>
+          <hr class="my-4 border-[var(--border)]">
+          <div class="flex justify-between mb-6">
+            <span class="font-bold text-lg">Total</span>
+            <span class="font-bold text-xl text-primary" id="cart-total">₹0.00</span>
+          </div>
+          
+          <a href="customer-checkout.html" class="btn btn-primary w-full">Proceed to Checkout</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/mock-data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

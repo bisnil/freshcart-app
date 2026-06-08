@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Sign Up - FreshCart</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="text-center mb-8">
+        <h1 class="text-2xl font-bold text-primary mb-2">Create an Account</h1>
+        <p class="text-muted">Join FreshCart and start shopping today</p>
+      </div>
+      
+      <form action="customer-storefront.html" method="GET">
+        <div class="input-group">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" class="input-control" placeholder="John Doe" required>
+        </div>
+        <div class="input-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" class="input-control" placeholder="you@example.com" required>
+        </div>
+        <div class="input-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" class="input-control" placeholder="Create a password" required>
+        </div>
+        <div class="input-group">
+          <label for="confirm-password">Confirm Password</label>
+          <input type="password" id="confirm-password" class="input-control" placeholder="Confirm your password" required>
+        </div>
+        
+        <button type="submit" class="btn btn-primary w-full mt-4">Sign Up</button>
+      </form>
+      
+      <div class="mt-6 text-center text-sm">
+        <span class="text-muted">Already have an account?</span>
+        <a href="customer-login.html" class="text-primary font-semibold hover:underline">Sign in here</a>
+      </div>
+      
+      <div class="mt-4 text-center">
+        <a href="index.html" class="text-sm text-muted hover:underline">&larr; Back to Home</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

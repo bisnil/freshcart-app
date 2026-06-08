@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Orders - FreshCart</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <!-- Mobile Overlay -->
+  <div id="mobile-overlay" class="mobile-overlay" onclick="toggleMobileMenu()"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar glass">
+    <div class="container flex justify-between items-center">
+      <div class="flex items-center gap-4">
+        <button class="mobile-menu-btn md:hidden" onclick="toggleMobileMenu()">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+        <a href="customer-storefront.html" class="text-2xl font-bold text-primary">FreshCart</a>
+      </div>
+      <div class="nav-links flex items-center gap-6">
+        <a href="customer-storefront.html">Storefront</a>
+        <a href="customer-cart.html" class="flex items-center gap-2">
+          Cart <span class="badge badge-success" id="cart-count">0</span>
+        </a>
+        <a href="index.html" class="btn btn-outline btn-sm">Sign Out</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-8 mb-16">
+    <h1 class="text-3xl font-bold mb-8">Order History</h1>
+    
+    <div id="customer-orders-container" class="flex-col gap-6">
+      <!-- Rendered by JS -->
+    </div>
+  </div>
+
+  <script src="assets/js/mock-data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    function renderCustomerOrders() {
+      const container = document.getElementById('customer-orders-container');
+      if (!container) return;
+
+      if (window.mockData.orders.length === 0) {
+        container.innerHTML = '<p class="text-muted">You have no orders yet.</p>';
+        return;
+      }
+
+      container.innerHTML = window.mockData.orders.map(order => {
+        let badgeClass = 'badge-warning';
+        if (order.status === 'Shipped') badgeClass = 'badge-primary bg-blue-100 text-blue-800';
+        else if (order.status === 'Delivered') badgeClass = 'badge-success';
+
+        let deleteBtn = '';
+        if (order.status === 'Processing' || order.status === 'Pending') {
+          deleteBtn = `<button class="btn btn-outline border-danger text-danger btn-sm ml-4 hover:bg-red-50" onclick="deleteOrder('${order.id}')">Cancel Order</button>`;
+        }
+
+        return `
+        <div class="card p-6 ${order.status !== 'Delivered' ? 'border-l-4 border-l-primary' : ''}">
+          <div class="flex justify-between items-start">
+            <div>
+              <h2 class="font-bold text-xl">Order #${order.id}</h2>
+              <p class="text-sm text-muted">Placed on ${order.date}</p>
+            </div>
+            <div class="text-right">
+              <span class="badge ${badgeClass} text-sm">${order.status}</span>
+              <p class="font-bold text-lg mt-2">₹${order.total.toFixed(2)}</p>
+            </div>
+          </div>
+          
+          <div class="mt-4 flex gap-4">
+            <button class="btn btn-outline btn-sm" onclick="viewReceipt('${order.id}')">View Receipt</button>
+            <button class="btn btn-primary btn-sm" onclick="reorderItems('${order.id}')">Reorder Items</button>
+            ${deleteBtn}
+          </div>
+        </div>
+        `;
+      }).join('');
+    }
+
+    function deleteOrder(orderId) {
+      if (confirm(`Are you sure you want to cancel order ${orderId}?`)) {
+        const idx = window.mockData.orders.findIndex(o => o.id === orderId);
+        if (idx > -1) {
+          window.mockData.orders.splice(idx, 1);
+          renderCustomerOrders();
+          alert('Order cancelled successfully.');
+        }
+      }
+    }
+
+    function viewReceipt(orderId) {
+      const order = window.mockData.orders.find(o => o.id === orderId);
+      if (order) {
+        let itemsStr = order.items && order.items.length > 0 
+          ? order.items.map(i => `${i.quantity}x ${i.name} - ₹${(i.price * i.quantity).toFixed(2)}`).join('\n')
+          : "Items details not available.";
+        
+        alert(`=== Receipt ${order.id} ===\nDate: ${order.date}\nStatus: ${order.status}\n\nItems:\n${itemsStr}\n\nTotal: ₹${order.total.toFixed(2)}`);
+      }
+    }
+
+    function reorderItems(orderId) {
+      const order = window.mockData.orders.find(o => o.id === orderId);
+      if (order && order.items) {
+        order.items.forEach(item => {
+          addToCart(item.id, item.quantity);
+        });
+        alert(`All items from order ${order.id} have been added to your cart!`);
+        window.location.href = "customer-cart.html";
+      } else {
+        alert("Sorry, items for this order could not be loaded for reordering.");
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', renderCustomerOrders);
+  </script>
+</body>
+</html>

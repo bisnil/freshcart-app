@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventory Management - FreshCart</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    :root {
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --primary-light: #dbeafe;
+    }
+  </style>
+</head>
+<body class="flex admin-theme">
+  <!-- Mobile Overlay -->
+  <div id="mobile-overlay" class="mobile-overlay" onclick="toggleSidebar()"></div>
+
+  <!-- Admin Sidebar -->
+  <aside class="admin-sidebar hidden md:flex">
+    <div class="p-6 border-b border-[var(--border)]">
+      <h1 class="text-2xl font-bold text-primary">FreshCart<span class="text-sm text-muted ml-1">Admin</span></h1>
+    </div>
+    <nav class="flex-grow p-4">
+      <ul class="flex-col gap-2">
+        <li><a href="admin-dashboard.html" class="block p-3 text-muted hover:bg-gray-50 hover:text-primary rounded-md transition-all">Dashboard</a></li>
+        <li><a href="admin-inventory.html" class="block p-3 bg-blue-50 text-primary rounded-md font-semibold">Inventory</a></li>
+        <li><a href="admin-orders.html" class="block p-3 text-muted hover:bg-gray-50 hover:text-primary rounded-md transition-all">Orders</a></li>
+        <li><a href="admin-customers.html" class="block p-3 text-muted hover:bg-gray-50 hover:text-primary rounded-md transition-all">Customers</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-grow p-8 relative">
+    <header class="flex justify-between items-center mb-8">
+      <div class="flex items-center gap-4">
+        <button class="mobile-menu-btn md:hidden" onclick="toggleSidebar()">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+        <div>
+          <h1 class="text-3xl font-bold">Inventory Management</h1>
+          <p class="text-muted">Manage products, categories, and stock alerts.</p>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="openModal()">+ Add New Product</button>
+    </header>
+
+    <div class="card p-6">
+      <div class="flex justify-between items-center mb-6">
+        <input type="text" class="input-control w-64" placeholder="Search products...">
+        <div class="flex gap-4">
+          <select class="input-control">
+            <option>All Categories</option>
+            <option>Fruits</option>
+            <option>Dairy</option>
+          </select>
+          <button class="btn btn-outline">Export CSV</button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Product Name</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="inventory-table-body">
+            <!-- Dynamically populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Add Product Modal -->
+  <div class="modal" id="addProductModal">
+    <div class="modal-content">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold">Add New Product</h2>
+        <button class="text-muted hover:text-danger text-2xl font-bold" onclick="closeModal()">&times;</button>
+      </div>
+      <form id="addProductForm">
+        <div class="input-group">
+          <label>Product Name</label>
+          <input type="text" id="pName" class="input-control" required>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="input-group">
+            <label>Category</label>
+            <select id="pCategory" class="input-control" required>
+              <option value="Fruits">Fruits</option>
+              <option value="Vegetables">Vegetables</option>
+              <option value="Dairy">Dairy</option>
+              <option value="Bakery">Bakery</option>
+              <option value="Meat">Meat</option>
+              <option value="Beverages">Beverages</option>
+              <option value="Pantry">Pantry</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label>Price (₹)</label>
+            <input type="number" step="0.01" id="pPrice" class="input-control" required>
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Initial Stock</label>
+          <input type="number" id="pStock" class="input-control" required>
+        </div>
+        <div class="flex justify-end gap-4 mt-6">
+          <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="assets/js/mock-data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    const tableBody = document.getElementById('inventory-table-body');
+    const modal = document.getElementById('addProductModal');
+    const form = document.getElementById('addProductForm');
+
+    function renderInventory() {
+      tableBody.innerHTML = window.mockData.products.map(product => {
+        let statusBadge = product.stock > 20 
+          ? '<span class="badge badge-success">In Stock</span>' 
+          : '<span class="badge badge-danger">Low Stock</span>';
+        
+        let rowClass = product.stock <= 20 ? 'class="bg-red-50"' : '';
+        let stockClass = product.stock <= 20 ? 'class="text-danger font-bold"' : '';
+
+        return `
+          <tr ${rowClass}>
+            <td class="text-muted">#${product.id}</td>
+            <td class="font-semibold ${product.stock <= 20 ? 'text-danger' : ''}">${product.name}</td>
+            <td>${product.category}</td>
+            <td>₹${product.price.toFixed(2)}</td>
+            <td ${stockClass}>${product.stock}</td>
+            <td>${statusBadge}</td>
+            <td>
+              <button class="text-primary hover:underline text-sm mr-2">Edit</button>
+              <button class="text-danger hover:underline text-sm">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openModal() {
+      modal.classList.add('active');
+    }
+
+    function closeModal() {
+      modal.classList.remove('active');
+      form.reset();
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const newProduct = {
+        id: window.mockData.products.length + 1,
+        name: document.getElementById('pName').value,
+        category: document.getElementById('pCategory').value,
+        price: parseFloat(document.getElementById('pPrice').value),
+        stock: parseInt(document.getElementById('pStock').value),
+        image: "https://via.placeholder.com/300x200/e5e7eb/6b7280?text=New+Item"
+      };
+
+      window.mockData.products.push(newProduct);
+      renderInventory();
+      closeModal();
+    });
+
+    // Initial render
+    document.addEventListener('DOMContentLoaded', renderInventory);
+  </script>
+</body>
+</html>

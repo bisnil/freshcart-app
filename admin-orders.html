@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Management - FreshCart</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    :root {
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --primary-light: #dbeafe;
+    }
+  </style>
+</head>
+<body class="flex admin-theme">
+  <!-- Mobile Overlay -->
+  <div id="mobile-overlay" class="mobile-overlay" onclick="toggleSidebar()"></div>
+
+  <!-- Admin Sidebar -->
+  <aside class="admin-sidebar hidden md:flex">
+    <div class="p-6 border-b border-[var(--border)]">
+      <h1 class="text-2xl font-bold text-primary">FreshCart<span class="text-sm text-muted ml-1">Admin</span></h1>
+    </div>
+    <nav class="flex-grow p-4">
+      <ul class="flex-col gap-2">
+        <li><a href="admin-dashboard.html" class="block p-3 text-muted hover:bg-gray-50 hover:text-primary rounded-md transition-all">Dashboard</a></li>
+        <li><a href="admin-inventory.html" class="block p-3 text-muted hover:bg-gray-50 hover:text-primary rounded-md transition-all">Inventory</a></li>
+        <li><a href="admin-orders.html" class="block p-3 bg-blue-50 text-primary rounded-md font-semibold">Orders</a></li>
+        <li><a href="admin-customers.html" class="block p-3 text-muted hover:bg-gray-50 hover:text-primary rounded-md transition-all">Customers</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-grow p-8 relative">
+    <header class="flex justify-between items-center mb-8">
+      <div class="flex items-center gap-4">
+        <button class="mobile-menu-btn md:hidden" onclick="toggleSidebar()">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+        <div>
+          <h1 class="text-3xl font-bold">Order Management</h1>
+          <p class="text-muted">Track, process, and manage customer orders.</p>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="openOrderModal()">+ Add New Order</button>
+    </header>
+
+    <div class="card p-6">
+      <div class="flex gap-4 mb-6">
+        <button class="btn btn-primary btn-sm">All Orders</button>
+        <button class="btn btn-outline btn-sm">Pending</button>
+        <button class="btn btn-outline btn-sm">Processing</button>
+        <button class="btn btn-outline btn-sm">Shipped</button>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Date</th>
+              <th>Customer</th>
+              <th>Quantity</th>
+              <th>Unit Price</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="orders-table-body">
+            <!-- Dynamically populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Add Order Modal -->
+  <div class="modal" id="addOrderModal">
+    <div class="modal-content">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold">Add New Order</h2>
+        <button class="text-muted hover:text-danger text-2xl font-bold" onclick="closeOrderModal()">&times;</button>
+      </div>
+      <form id="addOrderForm">
+        <div class="input-group">
+          <label>Customer Name</label>
+          <input type="text" id="oCustomer" class="input-control" required>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="input-group">
+            <label>Item Quantity</label>
+            <input type="number" id="oQuantity" class="input-control" required>
+          </div>
+          <div class="input-group">
+            <label>Order Total (₹)</label>
+            <input type="number" step="0.01" id="oTotal" class="input-control" required>
+          </div>
+        </div>
+        <div class="input-group mt-4">
+          <label>Status</label>
+          <select id="oStatus" class="input-control" required>
+              <option value="Pending">Pending</option>
+              <option value="Processing">Processing</option>
+              <option value="Shipped">Shipped</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-4 mt-6">
+          <button type="button" class="btn btn-outline" onclick="closeOrderModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="assets/js/mock-data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    const ordersTableBody = document.getElementById('orders-table-body');
+    const orderModal = document.getElementById('addOrderModal');
+    const orderForm = document.getElementById('addOrderForm');
+
+    function renderOrders() {
+      ordersTableBody.innerHTML = window.mockData.orders.map(order => {
+        let statusBadge = '';
+        if (order.status === 'Pending') statusBadge = '<span class="badge badge-warning">Pending</span>';
+        else if (order.status === 'Processing') statusBadge = '<span class="badge badge-warning">Processing</span>';
+        else if (order.status === 'Shipped') statusBadge = '<span class="badge badge-primary bg-blue-100 text-blue-800">Shipped</span>';
+        else if (order.status === 'Delivered') statusBadge = '<span class="badge badge-success">Delivered</span>';
+
+        return `
+          <tr>
+            <td class="font-bold ${order.status === 'Delivered' ? 'text-muted' : ''}">${order.id}</td>
+            <td class="${order.status === 'Delivered' ? 'text-muted' : ''}">${order.date}</td>
+            <td class="${order.status === 'Delivered' ? 'text-muted' : ''}">${order.customer}</td>
+            <td class="${order.status === 'Delivered' ? 'text-muted' : ''}">${order.quantity} items</td>
+            <td class="${order.status === 'Delivered' ? 'text-muted' : ''}">₹${(order.total / order.quantity).toFixed(2)}</td>
+            <td class="${order.status === 'Delivered' ? 'text-muted' : ''}">₹${order.total.toFixed(2)}</td>
+            <td>${statusBadge}</td>
+            <td>
+              <button onclick="advanceOrderStatus('${order.id}')" class="text-primary hover:underline text-sm mr-2">${order.status === 'Pending' ? 'Process' : (order.status === 'Processing' ? 'Ship' : (order.status === 'Shipped' ? 'Mark Delivered' : 'Archive'))}</button>
+              <button onclick="viewOrder('${order.id}')" class="text-muted hover:underline text-sm">View</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openOrderModal() {
+      orderModal.classList.add('active');
+    }
+
+    function closeOrderModal() {
+      orderModal.classList.remove('active');
+      orderForm.reset();
+    }
+
+    orderForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const newOrder = {
+        id: "ORD-" + (1000 + window.mockData.orders.length + 1),
+        customer: document.getElementById('oCustomer').value,
+        date: new Date().toISOString().split('T')[0],
+        quantity: parseInt(document.getElementById('oQuantity').value),
+        total: parseFloat(document.getElementById('oTotal').value),
+        status: document.getElementById('oStatus').value
+      };
+
+      // Add to beginning to show it at the top
+      window.mockData.orders.unshift(newOrder);
+      renderOrders();
+      closeOrderModal();
+    });
+
+    function advanceOrderStatus(orderId) {
+      const order = window.mockData.orders.find(o => o.id === orderId);
+      if (!order) return;
+      
+      if (order.status === 'Pending') order.status = 'Processing';
+      else if (order.status === 'Processing') order.status = 'Shipped';
+      else if (order.status === 'Shipped') order.status = 'Delivered';
+      else if (order.status === 'Delivered') {
+        const index = window.mockData.orders.findIndex(o => o.id === orderId);
+        if(index > -1) window.mockData.orders.splice(index, 1);
+        alert('Order ' + orderId + ' archived and removed from view.');
+      }
+      renderOrders();
+    }
+
+    function viewOrder(orderId) {
+      const order = window.mockData.orders.find(o => o.id === orderId);
+      if (order) {
+        alert(`Order Details:\nID: ${order.id}\nCustomer: ${order.customer}\nDate: ${order.date}\nQuantity: ${order.quantity} items\nUnit Price: ₹${(order.total / order.quantity).toFixed(2)}\nTotal: ₹${order.total.toFixed(2)}\nStatus: ${order.status}`);
+      }
+    }
+
+    // Initial render
+    document.addEventListener('DOMContentLoaded', renderOrders);
+  </script>
+</body>
+</html>
